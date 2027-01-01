@@ -156,7 +156,10 @@ const holdTxt = line(X.hold, 'low hand', 40.5, END);
 
 /* ── прокрутка ── */
 let lenis, TH = H; const GATE = 31.45; // пока письмо не открыто, история заканчивается на конверте
-let opened = false; const size = () => { TH = H; $('#track').style.height = TH * (1 + (opened ? END : GATE) * K) + 'px'; lenis?.resize(); };
+let opened = false;
+// Длина истории считается от высоты экрана TH один раз. Когда на телефоне прячется адресная строка, TH не меняется, иначе место прокрутки съедет.
+const track = () => { const t = $('#track').style, h = TH * (opened ? END : GATE) * K; t.height = h + Math.max(H, screen.height) + 'px'; t.height = `calc(${h}px + 100lvh)`; lenis?.resize(); };
+const size = () => { TH = H; track(); };
 const st = ScrollTrigger.create({ trigger: '#track', start: 0, end: () => TH * END * K, animation: tl, scrub: calm ? true : .75 });
 if (!mobile && !calm && Lenis) { lenis = new Lenis({ lerp: .09 }); lenis.on('scroll', ScrollTrigger.update); lenis.stop(); }
 const jump = y => lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
@@ -200,7 +203,7 @@ letter.to('#seal', { scale: 1.25, rotation: -14, duration: .25, ease: 'power2.ou
   .to('#env', { yPercent: 130, scale: .8, duration: 1.1, ease: 'power2.in' }, 1.95).to('#env>*', { opacity: 0, duration: .5 }, 2.6)
   .fromTo('#sheet s', { clipPath: 'inset(-30% 110% -40% -10%)' }, { clipPath: 'inset(-30% -12% -40% -10%)', duration: .22, stagger: .06, ease: 'none' }, 2.6);
 const nudge = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.3 }).to('#seal svg', { scale: 1.1, duration: .28, ease: 'sine.inOut', yoyo: true, repeat: 3, transformOrigin: '50% 50%' });
-const openLetter = () => { if (!opened) { opened = true; nudge.pause(0); letter.play(); const h = TH; size(); if (TH !== h) ScrollTrigger.refresh(); } }; $('#seal').onclick = openLetter;
+const openLetter = () => { if (!opened) { opened = true; nudge.pause(0); letter.play(); track(); } }; $('#seal').onclick = openLetter;
 const introLine = [...document.querySelectorAll('#lines .ln')].find(e => e.getAttribute('aria-label') === X.letterIntro); letter.to(introLine, { opacity: 0, duration: .5 }, 1.5);
 
 /* ── финал: удержание ── */
